@@ -1,0 +1,6 @@
+{
+  "hosting": {
+    "public": "/absolute/path/to/your/site",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"]
+  }
+}
