@@ -11,50 +11,42 @@ fbhost <folder> my-site    # -> https://my-site.web.app
 - **Default site:** https://murad-hosting.web.app
 - **Plan:** Spark (free). No billing account is linked, so nothing can charge.
 
-## What you need once
-
-1. **Node and npm.** The Firebase CLI is a Node package.
-2. **The Firebase CLI.** Install it somewhere you can write:
-
-   ```bash
-   mkdir -p ~/fbtool && cd ~/fbtool && npm install firebase-tools
-   ```
-
-   Then point the script at it, or put it on PATH:
-
-   ```bash
-   export FIREBASE=~/fbtool/node_modules/.bin/firebase
-   ```
-
-   The script looks at `$FIREBASE` first and falls back to `firebase` on PATH.
-3. **Sign in to the Google account that owns the project.** This is the only step that needs a
-   person: it opens a browser, asks you to pick that Google account and approve the Firebase CLI,
-   and ends with an authorization code you paste back.
-
-   ```bash
-   firebase login --no-localhost     # on a machine with no browser, prints a URL to open elsewhere
-   firebase login                    # on a machine with a browser
-   ```
-
-   On a headless box, run `firebase login --no-localhost`, open the printed URL on any device
-   signed in to that Google account, then run `firebase login <authorization-code>`.
-
-   The login lands in `~/.config/configstore/firebase-tools.json`. That file is a credential:
-   never commit it, never paste it, and delete it when the box goes away.
-
-## Deploy
+## From a fresh box
 
 ```bash
+git clone https://github.com/muradpasha2003/firebase-hosting.git
+cd firebase-hosting
+chmod +x fbhost                     # the web upload does not keep the executable bit
+npm install firebase-tools --prefix ~/fbtool
+export FIREBASE=~/fbtool/node_modules/.bin/firebase
+"$FIREBASE" login --no-localhost    # the one step that needs a person, see below
 ./fbhost /path/to/site
 ```
 
-The script builds a temporary `firebase.json` that points at the folder you named, deploys to
-`murad-hosting`, and prints the live URL. It does not modify your folder and does not keep
-state, so the same command works from anywhere.
+Everything above is unattended except `firebase login`. That step opens a browser (or prints a
+URL to open on another device), asks you to pick the Google account that owns `murad-hosting`
+and approve the Firebase CLI, and ends with an authorization code. On a headless box:
 
-`firebase.json` in this repo is the config the script generates, for reference: `public` is the
-folder that becomes the site root, and `ignore` keeps the config itself and dotfiles out of the
-upload.
+```bash
+firebase login --no-localhost
+# open the printed URL on a device signed in to that Google account
+firebase login <authorization-code>
+```
+
+The login is stored in `~/.config/configstore/firebase-tools.json`. That file is a credential:
+never commit it, never paste it, and delete it when the box goes away. A fresh box needs this
+step once, then `./fbhost <folder>` works until the box is rebuilt.
+
+## How the script works
+
+`fbhost` builds a temporary `firebase.json` that points `public` at the folder you named, runs
+`firebase deploy --only hosting --project murad-hosting`, and prints the live URL. It does not
+modify your folder and keeps no state, so the same command works from anywhere.
+
+`firebase.json` in this repo is the config it generates, for reference. `public` is the folder
+that becomes the site root; `ignore` keeps the config itself and dotfiles out of the upload.
+
+The script uses `$FIREBASE` if it is set, and otherwise falls back to `firebase` on `PATH`.
 
 ## Extra sites in the same project
 
@@ -74,6 +66,6 @@ firebase hosting:sites:create my-site --project murad-hosting
 
 ## What this repo does not contain
 
-No credential of any kind: no CLI login, no service account key, no token. The deploy works only
-after the one-time `firebase login` above, on a machine signed in as an account with access to
-`murad-hosting`.
+No credential of any kind: no CLI login, no service account key, no token, no account email.
+The deploy works only after the one-time `firebase login` above, on a machine signed in as an
+account with access to `murad-hosting`.
